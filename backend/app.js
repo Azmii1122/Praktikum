@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -76,6 +77,15 @@ app.post('/api/auth/login', apiKey, async (req, res, next) => {
 });
 
 app.use('/api/products', productsRouter);
+
+const publicDir = path.join(__dirname, 'public');
+app.use(express.static(publicDir));
+
+app.get(/^(?!\/api).*/, (req, res, next) => {
+  res.sendFile(path.join(publicDir, 'index.html'), (err) => {
+    if (err) next();
+  });
+});
 
 app.use((err, req, res, next) => {
   const status = err.status || 500;
